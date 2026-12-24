@@ -107,15 +107,17 @@ jobs:
           nproc
           free -h | head -2
           node --version
-          ffmpeg -version | head -1 || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          command -v ffmpeg || echo "ffmpeg belum ada, diinstall di langkah berikutnya"
 
       - name: Buat wrapper ffmpeg executable
         run: chmod +x amrender-skill/scripts/amffmpegwrapper.mjs
 
-      - name: Install library EGL/GLES (render headless)
+      - name: Install ffmpeg + library EGL/GLES (render headless)
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq libegl1 libgl1 libgles2 libxkbcommon0 xvfb mesa-utils
+          sudo apt-get install -y -qq ffmpeg libegl1 libgl1 libgles2 libxkbcommon0 xvfb mesa-utils
+          ffmpeg -version | head -1
+          ffprobe -version | head -1
 
       - name: Install dependensi skill
         working-directory: amrender-skill
@@ -134,6 +136,7 @@ jobs:
       - name: Inspect preset
         working-directory: amrender-skill
         run: |
+          set -o pipefail
           start=$(date +%s)
           node scripts/amrendercli.js inspect "$PRESET_URL" | tee "$RUNNER_TEMP/inspect.json"
           echo "inspect: $(( $(date +%s) - start ))s"
@@ -169,6 +172,7 @@ jobs:
         if: inputs.mode == 'render'
         working-directory: amrender-skill
         run: |
+          set -o pipefail
           start=$(date +%s)
           node scripts/amrendercli.js render "$PRESET_URL" \
             --media "$MEDIA_PATHS" \
