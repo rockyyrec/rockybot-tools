@@ -1,4 +1,5 @@
-name: amrender ${{ inputs.request_id }}
+name: amrender
+run-name: amrender ${{ inputs.request_id }}
 
 # Render preset Alight Motion untuk bot ROCCKY (command .amrender/.jjam).
 # Salin file ini ke repo render khusus milik owner sebagai
