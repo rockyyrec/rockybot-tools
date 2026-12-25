@@ -156,12 +156,17 @@ jobs:
                   ext = 'jpg'
               path = os.path.join(os.environ['RUNNER_TEMP'], f'media-{index}.{ext}')
               result = subprocess.run(
-                  ['curl', '-fsSL', '--max-time', '120', '--max-filesize', '33554432', url, '-o', path],
+                  ['curl', '-fsSL', '--max-time', '120', '--max-filesize', '33554432',
+                   '-A', 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 Chrome/139.0.0.0 Mobile Safari/537.36',
+                   '-e', 'https://qu.ax/', url, '-o', path],
                   capture_output=True, text=True)
               if result.returncode != 0:
                   sys.exit(f'unduh media {index + 1} gagal')
               if os.path.getsize(path) == 0:
                   sys.exit(f'media {index + 1} kosong')
+              with open(path, 'rb') as fh:
+                  if fh.read(64).lstrip().startswith(b'<'):
+                      sys.exit(f'media {index + 1} bukan file media (halaman HTML dari uploader)')
               paths.append(path)
               print(f'media {index + 1}: {os.path.getsize(path)} byte')
           with open(os.environ['GITHUB_ENV'], 'a') as env:
